@@ -1,0 +1,701 @@
+{
+  "name": "Audio CutDirector recipe catalog",
+  "version": "0.1.0",
+  "engine": "librosa (dependency, not vendored)",
+  "recipe_count": 48,
+  "categories": [
+    "rhythm",
+    "pitch-harmony",
+    "timbre-spectrum",
+    "voice-qc",
+    "structure-segmentation",
+    "mix-loudness",
+    "edit-cues",
+    "comparison"
+  ],
+  "recipes": [
+    {
+      "id": "tempo-and-beat-grid",
+      "name": "Tempo and beat grid",
+      "category": "rhythm",
+      "question_it_answers": "What tempo and beat times should cuts snap to?",
+      "librosa_api": [
+        "librosa.beat.beat_track"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "tempo BPM estimate + beat times",
+      "agent_decision": "Place cut markers on beats; halve/double-check against the felt pulse",
+      "pitfalls": "Octave errors (half/double tempo) are common; rubato or sparse intros mislead",
+      "cost": "medium"
+    },
+    {
+      "id": "onset-map",
+      "name": "Onset map",
+      "category": "rhythm",
+      "question_it_answers": "Where do new sounds actually start?",
+      "librosa_api": [
+        "librosa.onset.onset_detect",
+        "librosa.onset.onset_strength"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "onset times + strength envelope",
+      "agent_decision": "Cut, flash or pop text on strong onsets, not every onset",
+      "pitfalls": "Reverb tails and legato lines blur onsets; threshold choice changes the count",
+      "cost": "fast"
+    },
+    {
+      "id": "tempo-stability",
+      "name": "Tempo stability over time",
+      "category": "rhythm",
+      "question_it_answers": "Does the tempo drift, rush or drag across the track?",
+      "librosa_api": [
+        "librosa.feature.tempo"
+      ],
+      "inputs": "onset envelope over time",
+      "outputs": "local tempo curve",
+      "agent_decision": "Decide whether one fixed grid works or the edit must follow the performance",
+      "pitfalls": "Window size trades responsiveness against noise; short clips give jumpy curves",
+      "cost": "medium"
+    },
+    {
+      "id": "pulse-clarity",
+      "name": "Pulse clarity (PLP)",
+      "category": "rhythm",
+      "question_it_answers": "How clear is the underlying pulse, section by section?",
+      "librosa_api": [
+        "librosa.beat.plp"
+      ],
+      "inputs": "onset envelope",
+      "outputs": "predominant local pulse curve",
+      "agent_decision": "Use beat-synced cuts only where pulse clarity is high; cut on phrases elsewhere",
+      "pitfalls": "Ambient or drone material has no pulse to find; do not force a grid",
+      "cost": "medium"
+    },
+    {
+      "id": "multi-band-onsets",
+      "name": "Multi-band onsets",
+      "category": "rhythm",
+      "question_it_answers": "Which frequency band carries the hits (kick vs hats vs voice)?",
+      "librosa_api": [
+        "librosa.onset.onset_strength_multi"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "per-band onset strength",
+      "agent_decision": "Sync picture hits to the band the viewer feels, usually low band for impact",
+      "pitfalls": "Band edges are defaults, not tuned to the mix; inspect before trusting",
+      "cost": "medium"
+    },
+    {
+      "id": "beat-interval-stats",
+      "name": "Beat interval statistics",
+      "category": "rhythm",
+      "question_it_answers": "How regular are the beats; where are the surprises?",
+      "librosa_api": [
+        "librosa.beat.beat_track"
+      ],
+      "inputs": "beat times",
+      "outputs": "interval mean/spread, outlier beats",
+      "agent_decision": "Flag fills, stops and pickups as deliberate edit points",
+      "pitfalls": "One wrong beat creates two fake outliers; verify outliers by ear",
+      "cost": "fast"
+    },
+    {
+      "id": "pitch-track-pyin",
+      "name": "Pitch track (pYIN)",
+      "category": "pitch-harmony",
+      "question_it_answers": "What is the sung/spoken pitch contour and median?",
+      "librosa_api": [
+        "librosa.pyin"
+      ],
+      "inputs": "mono mix, fmin/fmax for the voice or instrument",
+      "outputs": "f0 per frame, voiced flag, probability",
+      "agent_decision": "Judge take quality, find flat/sharp phrases, plan pitch-safe music beds",
+      "pitfalls": "Polyphonic mixes break monophonic pitch trackers; octave jumps occur",
+      "cost": "heavy"
+    },
+    {
+      "id": "pitch-track-yin-fast",
+      "name": "Pitch track (YIN, fast)",
+      "category": "pitch-harmony",
+      "question_it_answers": "Quick pitch estimate for long files?",
+      "librosa_api": [
+        "librosa.yin"
+      ],
+      "inputs": "mono mix, fmin/fmax",
+      "outputs": "f0 per frame",
+      "agent_decision": "Triage many takes cheaply, then confirm finalists with pYIN",
+      "pitfalls": "No voicing confidence; silence and noise still return numbers",
+      "cost": "medium"
+    },
+    {
+      "id": "chroma-profile",
+      "name": "Chroma profile",
+      "category": "pitch-harmony",
+      "question_it_answers": "Which pitch classes dominate the harmony?",
+      "librosa_api": [
+        "librosa.feature.chroma_cqt"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "12 pitch-class energies over time",
+      "agent_decision": "Shortlist compatible music beds and stingers; never declare a key from this alone",
+      "pitfalls": "Percussion and tuning offset smear chroma; relative major/minor share pitch classes",
+      "cost": "medium"
+    },
+    {
+      "id": "tonnetz-motion",
+      "name": "Tonnetz motion",
+      "category": "pitch-harmony",
+      "question_it_answers": "How does the harmony move, and where does it turn?",
+      "librosa_api": [
+        "librosa.feature.tonnetz"
+      ],
+      "inputs": "chroma features",
+      "outputs": "tonal centroid trajectory",
+      "agent_decision": "Put scene changes on harmonic turns, not mid-chord",
+      "pitfalls": "Derived from chroma, so it inherits chroma errors; smooth before reading",
+      "cost": "fast"
+    },
+    {
+      "id": "tuning-offset",
+      "name": "Tuning offset",
+      "category": "pitch-harmony",
+      "question_it_answers": "Is the recording tuned to A440 or off-pitch?",
+      "librosa_api": [
+        "librosa.estimate_tuning"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "deviation in fractions of a bin",
+      "agent_decision": "Correct chroma/pitch reading, or flag a source that will clash with a bed",
+      "pitfalls": "Needs pitched content; noise or drums give meaningless values",
+      "cost": "medium"
+    },
+    {
+      "id": "spectrogram-pitch-peaks",
+      "name": "Spectrogram pitch peaks",
+      "category": "pitch-harmony",
+      "question_it_answers": "Which harmonics are present at a moment?",
+      "librosa_api": [
+        "librosa.piptrack"
+      ],
+      "inputs": "magnitude spectrogram",
+      "outputs": "pitch + magnitude matrices",
+      "agent_decision": "Diagnose hum, whine or a dominant resonance before EQ decisions",
+      "pitfalls": "Peak picking on dense mixes returns many candidates; rank by magnitude",
+      "cost": "medium"
+    },
+    {
+      "id": "spectral-centroid",
+      "name": "Spectral centroid (brightness)",
+      "category": "timbre-spectrum",
+      "question_it_answers": "How bright or dark does it sound over time?",
+      "librosa_api": [
+        "librosa.feature.spectral_centroid"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "centroid Hz over time",
+      "agent_decision": "Match voice/music brightness across cuts; spot muffled takes",
+      "pitfalls": "A loud hi-hat can dominate; compare like-for-like sections",
+      "cost": "fast"
+    },
+    {
+      "id": "spectral-bandwidth",
+      "name": "Spectral bandwidth",
+      "category": "timbre-spectrum",
+      "question_it_answers": "How wide is the spectrum around its centre?",
+      "librosa_api": [
+        "librosa.feature.spectral_bandwidth"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "bandwidth Hz over time",
+      "agent_decision": "Tell narrow phone-like audio from full-range audio",
+      "pitfalls": "Sensitive to noise floor; gate silence before averaging",
+      "cost": "fast"
+    },
+    {
+      "id": "spectral-rolloff",
+      "name": "Spectral rolloff",
+      "category": "timbre-spectrum",
+      "question_it_answers": "Where does the energy effectively end?",
+      "librosa_api": [
+        "librosa.feature.spectral_rolloff"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "rolloff Hz over time",
+      "agent_decision": "Decide if a source needs air, or will fight the voice band",
+      "pitfalls": "The rolloff percentile is a convention; state it in the report",
+      "cost": "fast"
+    },
+    {
+      "id": "mfcc-fingerprint",
+      "name": "MFCC fingerprint",
+      "category": "timbre-spectrum",
+      "question_it_answers": "What is the timbral fingerprint for matching takes?",
+      "librosa_api": [
+        "librosa.feature.mfcc"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "MFCC coefficients over time",
+      "agent_decision": "Group same-speaker/same-room takes; detect a take recorded elsewhere",
+      "pitfalls": "MFCCs encode channel and mic too; that is the point, and the trap",
+      "cost": "medium"
+    },
+    {
+      "id": "spectral-contrast",
+      "name": "Spectral contrast",
+      "category": "timbre-spectrum",
+      "question_it_answers": "How peaky versus flat is the spectrum per band?",
+      "librosa_api": [
+        "librosa.feature.spectral_contrast"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "contrast per sub-band over time",
+      "agent_decision": "Spot over-compressed or lifeless sections before mastering choices",
+      "pitfalls": "Compare within one recording first; absolute values travel poorly",
+      "cost": "medium"
+    },
+    {
+      "id": "zero-crossing-rate",
+      "name": "Zero-crossing rate",
+      "category": "timbre-spectrum",
+      "question_it_answers": "How noisy or fricative is the signal?",
+      "librosa_api": [
+        "librosa.feature.zero_crossing_rate"
+      ],
+      "inputs": "mono mix",
+      "outputs": "ZCR over time",
+      "agent_decision": "Find hiss, sibilance bursts and noisy edits",
+      "pitfalls": "Voiced speech and noise can overlap; use with RMS, not alone",
+      "cost": "fast"
+    },
+    {
+      "id": "silence-gap-scan",
+      "name": "Silence gap scan",
+      "category": "voice-qc",
+      "question_it_answers": "Where are the dead-air gaps, and how long?",
+      "librosa_api": [
+        "librosa.effects.split"
+      ],
+      "inputs": "mono mix, top_db threshold",
+      "outputs": "non-silent intervals; gaps are the complement",
+      "agent_decision": "Fail or trim any internal gap over the publish limit (default 0.7 s)",
+      "pitfalls": "Threshold choice moves edges; breaths may count as sound or silence",
+      "cost": "fast"
+    },
+    {
+      "id": "head-tail-trim-points",
+      "name": "Head/tail trim points",
+      "category": "voice-qc",
+      "question_it_answers": "How much silence pads the start and end?",
+      "librosa_api": [
+        "librosa.effects.trim"
+      ],
+      "inputs": "mono mix, top_db threshold",
+      "outputs": "trimmed audio + interval",
+      "agent_decision": "Trim pads so the hook starts on the first frame",
+      "pitfalls": "Quiet intros and fade-ins get eaten; audition the trim point",
+      "cost": "fast"
+    },
+    {
+      "id": "voice-level-profile",
+      "name": "Voice level profile",
+      "category": "voice-qc",
+      "question_it_answers": "Is the voice level steady, too quiet, or shouting?",
+      "librosa_api": [
+        "librosa.feature.rms",
+        "librosa.amplitude_to_db"
+      ],
+      "inputs": "mono mix",
+      "outputs": "RMS dBFS over time",
+      "agent_decision": "Flag too-quiet takes and level jumps between joined takes",
+      "pitfalls": "RMS is not LUFS; final loudness belongs to ffmpeg loudnorm",
+      "cost": "fast"
+    },
+    {
+      "id": "clipping-and-peak-scan",
+      "name": "Clipping and peak scan",
+      "category": "voice-qc",
+      "question_it_answers": "Does any sample hit full scale?",
+      "librosa_api": [
+        "librosa.amplitude_to_db"
+      ],
+      "inputs": "mono mix (and per channel if stereo)",
+      "outputs": "peak dBFS, clipped sample count",
+      "agent_decision": "Reject or repair clipped takes before any other polish",
+      "pitfalls": "A mono mix can hide one clipped channel; check channels separately",
+      "cost": "fast"
+    },
+    {
+      "id": "voice-pitch-stability",
+      "name": "Voice pitch stability",
+      "category": "voice-qc",
+      "question_it_answers": "Does the delivery sound flat, strained or natural?",
+      "librosa_api": [
+        "librosa.pyin"
+      ],
+      "inputs": "voice track, voice fmin/fmax",
+      "outputs": "f0 contour, voiced ratio, median",
+      "agent_decision": "Re-record flat reads; keep expressive takes for hooks",
+      "pitfalls": "Creak and whisper break pitch tracking; check voiced ratio first",
+      "cost": "heavy"
+    },
+    {
+      "id": "noise-floor-flatness",
+      "name": "Noise floor and flatness",
+      "category": "voice-qc",
+      "question_it_answers": "How noisy is the room between phrases?",
+      "librosa_api": [
+        "librosa.feature.spectral_flatness",
+        "librosa.feature.rms"
+      ],
+      "inputs": "quiet segments",
+      "outputs": "flatness + RMS of gaps",
+      "agent_decision": "Decide denoise, re-record, or accept room tone as texture",
+      "pitfalls": "Flatness near 1 means noise-like; music beds also score high",
+      "cost": "fast"
+    },
+    {
+      "id": "section-segmentation",
+      "name": "Section segmentation",
+      "category": "structure-segmentation",
+      "question_it_answers": "Where do intro/verse/chorus-like sections change?",
+      "librosa_api": [
+        "librosa.segment.agglomerative"
+      ],
+      "inputs": "chroma or MFCC features",
+      "outputs": "segment boundaries",
+      "agent_decision": "Chapter the edit and place title cards on real section changes",
+      "pitfalls": "Segment count is a choice, not a discovery; justify it from the brief",
+      "cost": "medium"
+    },
+    {
+      "id": "self-similarity-map",
+      "name": "Self-similarity map",
+      "category": "structure-segmentation",
+      "question_it_answers": "Which parts repeat, and where is the odd one out?",
+      "librosa_api": [
+        "librosa.segment.recurrence_matrix"
+      ],
+      "inputs": "feature sequence",
+      "outputs": "recurrence matrix",
+      "agent_decision": "Find repeated hooks to reuse; spot a section that never returns",
+      "pitfalls": "Feature choice decides what counts as similar; state it",
+      "cost": "medium"
+    },
+    {
+      "id": "harmonic-percussive-split",
+      "name": "Harmonic/percussive split",
+      "category": "structure-segmentation",
+      "question_it_answers": "What is melody/harmony versus hits and drums?",
+      "librosa_api": [
+        "librosa.effects.hpss"
+      ],
+      "inputs": "mono mix or spectrogram",
+      "outputs": "harmonic + percussive components",
+      "agent_decision": "Analyse or duck one layer; check if voice sits in harmonic part",
+      "pitfalls": "Sustained synths and legato strings blur the split",
+      "cost": "medium"
+    },
+    {
+      "id": "novelty-boundaries",
+      "name": "Novelty boundaries",
+      "category": "structure-segmentation",
+      "question_it_answers": "Where does the texture suddenly change?",
+      "librosa_api": [
+        "librosa.onset.onset_strength"
+      ],
+      "inputs": "mono mix, sr",
+      "outputs": "novelty curve peaks",
+      "agent_decision": "Candidate cut points that respect musical phrasing",
+      "pitfalls": "Every drum fill is novel; rank peaks and keep only structural ones",
+      "cost": "fast"
+    },
+    {
+      "id": "path-enhanced-similarity",
+      "name": "Path-enhanced similarity",
+      "category": "structure-segmentation",
+      "question_it_answers": "Can the repetition structure be cleaned up for reading?",
+      "librosa_api": [
+        "librosa.segment.path_enhance"
+      ],
+      "inputs": "recurrence matrix",
+      "outputs": "enhanced recurrence matrix",
+      "agent_decision": "Read form (ABAB) reliably enough to plan a trailer structure",
+      "pitfalls": "Enhancement can invent tidy structure; cross-check with boundaries",
+      "cost": "medium"
+    },
+    {
+      "id": "boundary-confidence-merge",
+      "name": "Boundary confidence merge",
+      "category": "structure-segmentation",
+      "question_it_answers": "Which boundaries agree across methods?",
+      "librosa_api": [
+        "librosa.segment.agglomerative",
+        "librosa.onset.onset_strength"
+      ],
+      "inputs": "two boundary lists",
+      "outputs": "agreed vs single-method boundaries",
+      "agent_decision": "Lock agreed boundaries; audition single-method ones",
+      "pitfalls": "Agreement is not proof; both methods can share a bias",
+      "cost": "fast"
+    },
+    {
+      "id": "loudness-proxy-rms",
+      "name": "Loudness proxy (RMS, not LUFS)",
+      "category": "mix-loudness",
+      "question_it_answers": "Roughly how loud is each section?",
+      "librosa_api": [
+        "librosa.feature.rms",
+        "librosa.power_to_db"
+      ],
+      "inputs": "mono mix",
+      "outputs": "RMS/power dB over time",
+      "agent_decision": "Balance sections before the real LUFS pass",
+      "pitfalls": "Never report RMS as LUFS; publish loudness via ffmpeg loudnorm",
+      "cost": "fast"
+    },
+    {
+      "id": "dynamic-range-profile",
+      "name": "Dynamic range profile",
+      "category": "mix-loudness",
+      "question_it_answers": "How squashed or lively is the mix?",
+      "librosa_api": [
+        "librosa.feature.rms"
+      ],
+      "inputs": "mono mix",
+      "outputs": "percentile spread of RMS dB",
+      "agent_decision": "Choose compression or leave dynamics for cinema-style edits",
+      "pitfalls": "Silence inflates range; measure over non-silent frames only",
+      "cost": "fast"
+    },
+    {
+      "id": "voice-vs-bed-balance",
+      "name": "Voice versus bed balance",
+      "category": "mix-loudness",
+      "question_it_answers": "Does music mask the voice band?",
+      "librosa_api": [
+        "librosa.stft",
+        "librosa.feature.spectral_centroid"
+      ],
+      "inputs": "voice stem + bed stem if available",
+      "outputs": "band energy comparison",
+      "agent_decision": "Duck or EQ the bed where it fights the voice",
+      "pitfalls": "Without stems this is inference; label it as such",
+      "cost": "medium"
+    },
+    {
+      "id": "stereo-width-check",
+      "name": "Stereo width check",
+      "category": "mix-loudness",
+      "question_it_answers": "Is the mix wide, mono, or phase-risky?",
+      "librosa_api": [
+        "librosa.load"
+      ],
+      "inputs": "stereo file (mono=False)",
+      "outputs": "channel correlation, mid/side energy",
+      "agent_decision": "Warn before a wide mix collapses on phone speakers",
+      "pitfalls": "librosa.load mono=True destroys this; load channels explicitly",
+      "cost": "fast"
+    },
+    {
+      "id": "spectral-masking-scan",
+      "name": "Spectral masking scan",
+      "category": "mix-loudness",
+      "question_it_answers": "Which frequencies pile up and muddy the mix?",
+      "librosa_api": [
+        "librosa.stft",
+        "librosa.magphase"
+      ],
+      "inputs": "mono mix",
+      "outputs": "magnitude spectrogram summary",
+      "agent_decision": "Pick EQ cuts from evidence, not habit",
+      "pitfalls": "A spectrogram shows energy, not perception; confirm by ear",
+      "cost": "medium"
+    },
+    {
+      "id": "true-peak-headroom-note",
+      "name": "True-peak headroom note",
+      "category": "mix-loudness",
+      "question_it_answers": "How close is the peak to the ceiling?",
+      "librosa_api": [
+        "librosa.amplitude_to_db"
+      ],
+      "inputs": "mono mix and per channel",
+      "outputs": "peak dBFS, headroom",
+      "agent_decision": "Leave headroom for encoding; flag inter-sample peak risk",
+      "pitfalls": "Sample peak is not true peak; measure true peak in the loudnorm pass",
+      "cost": "fast"
+    },
+    {
+      "id": "beat-cut-cue-sheet",
+      "name": "Beat-cut cue sheet",
+      "category": "edit-cues",
+      "question_it_answers": "Give the editor exact cut times on the beat.",
+      "librosa_api": [
+        "librosa.beat.beat_track"
+      ],
+      "inputs": "music track",
+      "outputs": "beat markers JSON/CSV",
+      "agent_decision": "Import markers; cut picture on beats, hold on downbeats",
+      "pitfalls": "Confirm tempo octave before exporting a full cue sheet",
+      "cost": "medium"
+    },
+    {
+      "id": "onset-pop-cues",
+      "name": "Onset pop cues",
+      "category": "edit-cues",
+      "question_it_answers": "Where should text pop or a graphic land?",
+      "librosa_api": [
+        "librosa.onset.onset_detect"
+      ],
+      "inputs": "voice or music track",
+      "outputs": "ranked onset markers",
+      "agent_decision": "Sync pop text and sound effects to real attacks",
+      "pitfalls": "Too many markers fatigue viewers; rank and thin them",
+      "cost": "fast"
+    },
+    {
+      "id": "silence-trim-cues",
+      "name": "Silence trim cues",
+      "category": "edit-cues",
+      "question_it_answers": "Which gaps should be tightened, and to what length?",
+      "librosa_api": [
+        "librosa.effects.split"
+      ],
+      "inputs": "voice track",
+      "outputs": "gap list with keep/trim targets",
+      "agent_decision": "Tighten dead air while keeping natural breaths",
+      "pitfalls": "Over-tightening sounds robotic; keep a minimum breath gap",
+      "cost": "fast"
+    },
+    {
+      "id": "section-title-cues",
+      "name": "Section title cues",
+      "category": "edit-cues",
+      "question_it_answers": "Where do chapter/title cards belong?",
+      "librosa_api": [
+        "librosa.segment.agglomerative"
+      ],
+      "inputs": "music or long voice track",
+      "outputs": "section boundary markers",
+      "agent_decision": "Place titles on structure, not on a timer",
+      "pitfalls": "Boundaries are estimates; nudge to the nearest phrase start",
+      "cost": "medium"
+    },
+    {
+      "id": "harmonic-turn-cues",
+      "name": "Harmonic turn cues",
+      "category": "edit-cues",
+      "question_it_answers": "Where does the harmony turn for a scene change?",
+      "librosa_api": [
+        "librosa.feature.chroma_cqt",
+        "librosa.feature.tonnetz"
+      ],
+      "inputs": "music track",
+      "outputs": "chroma/tonnetz change markers",
+      "agent_decision": "Cut scenes on harmonic turns for a felt rightness",
+      "pitfalls": "Slow harmonic rhythm gives few cues; do not invent more",
+      "cost": "medium"
+    },
+    {
+      "id": "drop-and-impact-cues",
+      "name": "Drop and impact cues",
+      "category": "edit-cues",
+      "question_it_answers": "Where is the drop, hit or reveal moment?",
+      "librosa_api": [
+        "librosa.onset.onset_strength",
+        "librosa.feature.rms"
+      ],
+      "inputs": "music track",
+      "outputs": "energy jump markers",
+      "agent_decision": "Build the trailer/reveal around the strongest jump",
+      "pitfalls": "Loudest is not always the drop; check structure context",
+      "cost": "fast"
+    },
+    {
+      "id": "take-to-take-dtw",
+      "name": "Take-to-take alignment (DTW)",
+      "category": "comparison",
+      "question_it_answers": "How do two takes line up in time?",
+      "librosa_api": [
+        "librosa.sequence.dtw"
+      ],
+      "inputs": "MFCC or chroma of both takes",
+      "outputs": "warping path, alignment cost",
+      "agent_decision": "Pick the take that matches the approved timing; sync multicam audio",
+      "pitfalls": "DTW always finds a path; cost and slope tell you if it means anything",
+      "cost": "heavy"
+    },
+    {
+      "id": "cross-similarity",
+      "name": "Cross-similarity",
+      "category": "comparison",
+      "question_it_answers": "Which parts of A appear in B?",
+      "librosa_api": [
+        "librosa.segment.cross_similarity"
+      ],
+      "inputs": "features of both files",
+      "outputs": "cross-similarity matrix",
+      "agent_decision": "Check a remix/edit kept the hook; find reused sections",
+      "pitfalls": "Feature and normalisation choices dominate the picture",
+      "cost": "medium"
+    },
+    {
+      "id": "tempo-key-compare",
+      "name": "Tempo and harmony compare",
+      "category": "comparison",
+      "question_it_answers": "Will these two tracks cut together?",
+      "librosa_api": [
+        "librosa.beat.beat_track",
+        "librosa.feature.chroma_cqt"
+      ],
+      "inputs": "both music tracks",
+      "outputs": "tempo + chroma side by side",
+      "agent_decision": "Shortlist beds that match the edit tempo and harmony",
+      "pitfalls": "Estimates on both sides; a match is a shortlist, not a guarantee",
+      "cost": "medium"
+    },
+    {
+      "id": "timbre-distance",
+      "name": "Timbre distance",
+      "category": "comparison",
+      "question_it_answers": "Do these takes sound like the same room and mic?",
+      "librosa_api": [
+        "librosa.feature.mfcc"
+      ],
+      "inputs": "both voice takes",
+      "outputs": "MFCC mean distance",
+      "agent_decision": "Reject the take recorded in a different space",
+      "pitfalls": "Content differences inflate distance; compare similar phrases",
+      "cost": "medium"
+    },
+    {
+      "id": "level-and-silence-compare",
+      "name": "Level and silence compare",
+      "category": "comparison",
+      "question_it_answers": "Which version is cleaner and better levelled?",
+      "librosa_api": [
+        "librosa.feature.rms",
+        "librosa.effects.split"
+      ],
+      "inputs": "both versions",
+      "outputs": "peak/RMS/gap table with deltas",
+      "agent_decision": "Choose the publish version on evidence",
+      "pitfalls": "Louder often wins blind tests; level-match before judging quality",
+      "cost": "fast"
+    },
+    {
+      "id": "structure-compare",
+      "name": "Structure compare",
+      "category": "comparison",
+      "question_it_answers": "Did the edit preserve the original form?",
+      "librosa_api": [
+        "librosa.segment.agglomerative"
+      ],
+      "inputs": "both versions",
+      "outputs": "boundary lists side by side",
+      "agent_decision": "Verify a shortened edit still lands its sections",
+      "pitfalls": "Different durations need normalised time before comparing",
+      "cost": "medium"
+    }
+  ]
+}

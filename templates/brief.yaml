@@ -1,0 +1,18 @@
+# Audio CutDirector brief - copy, fill, hand to your agent.
+deliverable: "36s product promo, 16:9 master + 9:16 cutdown"
+platform: "YouTube + Instagram"
+duration_s: 36
+voice:
+  file: "voice.wav"
+  role: "narration, hook in first 2 seconds"
+music:
+  file: "music.mp3"
+  role: "bed under voice, full level in intro/outro"
+  licence_confirmed: false   # measurement grants no rights; confirm separately
+cues_needed: ["beat cuts", "text pops", "one impact on reveal"]
+qc:
+  max_silence_gap_s: 0.7
+  loudness_target_lufs: -14
+  true_peak_max_dbtp: -1
+  check_stereo_channels_separately: true
+notes: "Tempo/key/pitch are estimates; report method and likely error."

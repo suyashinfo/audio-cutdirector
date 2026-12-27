@@ -1,0 +1,41 @@
+{
+  "channels": 2,
+  "duration_s": 36.0,
+  "engine": "librosa",
+  "example_data": true,
+  "file": "music.mp3",
+  "markers": [
+    {
+      "cue": "scene cut in",
+      "kind": "beat",
+      "source": "librosa.beat.beat_track",
+      "time_s": 0.49
+    },
+    {
+      "cue": "text pop: headline",
+      "kind": "onset",
+      "source": "librosa.onset.onset_detect",
+      "time_s": 2.46
+    },
+    {
+      "cue": "reveal stinger",
+      "kind": "impact",
+      "source": "drop-and-impact-cues recipe",
+      "time_s": 18.03
+    },
+    {
+      "cue": "outro title card",
+      "kind": "section",
+      "source": "section-segmentation recipe",
+      "time_s": 33.05
+    }
+  ],
+  "mono_mix_analysed": true,
+  "note": "Markers are estimates; snap cuts to them, then confirm by ear/eye.",
+  "sample_rate_hz": 44100,
+  "tempo_estimate": {
+    "bpm": 122.0,
+    "method": "librosa.beat.beat_track",
+    "octave_checked": true
+  }
+}

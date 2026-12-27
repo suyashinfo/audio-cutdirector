@@ -1,0 +1,58 @@
+{
+  "channels": 2,
+  "checks": [
+    {
+      "check": "audio_present",
+      "detail": "duration 58.400s",
+      "status": "pass"
+    },
+    {
+      "check": "no_clipping",
+      "detail": "0 samples at/above 0.999 full scale",
+      "status": "pass"
+    },
+    {
+      "check": "peak_level",
+      "detail": "peak -1.80 dBFS (floor -20.00)",
+      "status": "pass"
+    },
+    {
+      "check": "rms_level",
+      "detail": "RMS -19.60 dBFS (floor -40.00); RMS is not LUFS loudness",
+      "status": "pass"
+    },
+    {
+      "check": "silence_gaps",
+      "detail": "longest internal silence 0.420s (limit 0.700s)",
+      "status": "pass"
+    },
+    {
+      "check": "head_tail_silence",
+      "detail": "head 0.120s, tail 0.300s (warn over 1.000s)",
+      "status": "pass"
+    }
+  ],
+  "engine": "librosa",
+  "example_data": true,
+  "file": "final.wav",
+  "limits": {
+    "max_silence_gap_s": 0.7,
+    "min_peak_dbfs": -20.0,
+    "min_rms_dbfs": -40.0
+  },
+  "loudness": {
+    "integrated_lufs": -14.1,
+    "method": "ffmpeg loudnorm",
+    "target_lufs": -14,
+    "true_peak_dbtp": -1.2
+  },
+  "loudness_note": "LUFS/true-peak via ffmpeg loudnorm; dBFS peak/RMS do not replace it.",
+  "sample_rate_hz": 48000,
+  "stats": {
+    "clipping_samples": 0,
+    "duration_s": 58.4,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -19.6
+  },
+  "verdict": "pass"
+}

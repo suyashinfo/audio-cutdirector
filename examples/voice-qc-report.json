@@ -1,0 +1,49 @@
+{
+  "channels": 1,
+  "checks": [
+    {
+      "check": "audio_present",
+      "detail": "duration 41.700s",
+      "status": "pass"
+    },
+    {
+      "check": "no_clipping",
+      "detail": "0 samples at/above 0.999 full scale",
+      "status": "pass"
+    },
+    {
+      "check": "peak_level",
+      "detail": "peak -0.40 dBFS (floor -20.00)",
+      "status": "pass"
+    },
+    {
+      "check": "rms_level",
+      "detail": "RMS -21.30 dBFS (floor -40.00); RMS is not LUFS loudness",
+      "status": "pass"
+    },
+    {
+      "check": "silence_gaps",
+      "detail": "longest internal silence 1.340s (limit 0.700s) at 18.02-19.36s",
+      "status": "fail"
+    },
+    {
+      "check": "head_tail_silence",
+      "detail": "head 1.200s, tail 0.400s (warn over 1.000s)",
+      "status": "warn"
+    }
+  ],
+  "engine": "stdlib-wav-fallback",
+  "example_data": true,
+  "file": "voice-take-2.wav",
+  "fix": "Tighten the 18.02s gap to a 0.35s breath, trim head pad to 0.15s, write voice-take-2-tight.wav (original untouched), re-run the full gate.",
+  "label": "Example output shape only - not a measurement of a real file.",
+  "loudness_note": "Measure LUFS/true-peak with ffmpeg loudnorm; dBFS peak/RMS here do not replace it.",
+  "sample_rate_hz": 48000,
+  "stats": {
+    "clipping_samples": 0,
+    "duration_s": 41.7,
+    "peak_dbfs": -0.4,
+    "rms_dbfs": -21.3
+  },
+  "verdict": "fail"
+}

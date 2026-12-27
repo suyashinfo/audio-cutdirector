@@ -1,0 +1,56 @@
+{
+  "duration_s": 92.0,
+  "engine": "librosa",
+  "example_data": true,
+  "file": "bed-track.mp3",
+  "harmony_note": "Strongest pitch classes C, G, A (librosa.feature.chroma_cqt). Consistent with C major / A minor; no exact key claimed from chroma alone.",
+  "label": "Example output shape only - not a measurement of a real file.",
+  "recipes_used": [
+    "section-segmentation",
+    "self-similarity-map",
+    "boundary-confidence-merge",
+    "chroma-profile"
+  ],
+  "sections": [
+    {
+      "boundary_agreement": "both methods",
+      "edit_use": "hook over sparse intro",
+      "end_s": 12.2,
+      "label": "intro",
+      "start_s": 0.0
+    },
+    {
+      "boundary_agreement": "both methods",
+      "edit_use": "voice-led explanation, bed ducked",
+      "end_s": 36.7,
+      "label": "verse",
+      "start_s": 12.2
+    },
+    {
+      "boundary_agreement": "both methods",
+      "edit_use": "montage, beat cuts",
+      "end_s": 61.1,
+      "label": "chorus",
+      "start_s": 36.7
+    },
+    {
+      "boundary_agreement": "single method - auditioned",
+      "edit_use": "quiet beat before reveal",
+      "end_s": 73.4,
+      "label": "breakdown",
+      "start_s": 61.1
+    },
+    {
+      "boundary_agreement": "both methods",
+      "edit_use": "call to action, logo lockup",
+      "end_s": 92.0,
+      "label": "chorus-outro",
+      "start_s": 73.4
+    }
+  ],
+  "tempo_estimate": {
+    "bpm": 98.0,
+    "method": "librosa.beat.beat_track",
+    "octave_checked": true
+  }
+}

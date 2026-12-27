@@ -1,0 +1,60 @@
+{
+  "duration_s": 36.2,
+  "engine": "librosa",
+  "example_data": true,
+  "file": "promo-music.mp3",
+  "label": "Example output shape only - not a measurement of a real file.",
+  "markers": [
+    {
+      "cue": "cut: logo in",
+      "kind": "beat",
+      "time_s": 0.5
+    },
+    {
+      "cue": "cut: problem shot",
+      "kind": "beat",
+      "time_s": 1.5
+    },
+    {
+      "cue": "pop: pain-point text",
+      "kind": "onset",
+      "time_s": 2.52
+    },
+    {
+      "cue": "cut: product reveal build",
+      "kind": "beat",
+      "time_s": 6.5
+    },
+    {
+      "cue": "stinger: hero feature",
+      "kind": "impact",
+      "time_s": 10.48
+    },
+    {
+      "cue": "title: how it works",
+      "kind": "section",
+      "time_s": 18.5
+    },
+    {
+      "cue": "cut: call to action",
+      "kind": "beat",
+      "time_s": 30.5
+    },
+    {
+      "cue": "outro lockup",
+      "kind": "section",
+      "time_s": 34.5
+    }
+  ],
+  "recipes_used": [
+    "tempo-and-beat-grid",
+    "onset-pop-cues",
+    "drop-and-impact-cues"
+  ],
+  "tempo_estimate": {
+    "bpm": 120.0,
+    "method": "librosa.beat.beat_track",
+    "note": "estimate; half/double checked against felt pulse",
+    "octave_checked": true
+  }
+}

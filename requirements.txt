@@ -1,0 +1,5 @@
+# Full analysis engine. The CLI also runs without these on PCM WAV files
+# via its stdlib fallback (levels, clipping, silence, energy onsets).
+librosa>=0.10
+numpy>=1.24
+soundfile>=0.12

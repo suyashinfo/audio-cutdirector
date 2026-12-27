@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-cutdirector"
+version = "0.1.0"
+description = "Hear, measure, decide, cue sheet: agent skills and a CLI for audio/music analysis in video editing, powered by librosa."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Suyash" }]
+keywords = ["audio", "music-analysis", "librosa", "video-editing", "agent-skills", "claude-code", "codex"]
+dependencies = [
+    "librosa>=0.10",
+    "numpy>=1.24",
+    "soundfile>=0.12",
+]
+
+[project.scripts]
+audiodirector = "audiodirector:main"
+
+[project.urls]
+Homepage = "https://github.com/suyashinfo/audio-cutdirector"
+
+[tool.setuptools]
+py-modules = ["audiodirector"]
+
+[tool.setuptools.package-dir]
+"" = "src"
